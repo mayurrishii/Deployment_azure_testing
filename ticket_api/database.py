@@ -16,18 +16,25 @@ pattern in FastAPI:
       `db: Session = Depends(get_db)` and FastAPI wires it up for them.
 """
 
+import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 
-# SQLite database file, stored next to the `app` folder as `tickets.db`.
-SQLALCHEMY_DATABASE_URL = "sqlite:///./tickets.db"
+# Environment variable for database connection (defaults to local SQLite)
+SQLALCHEMY_DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./tickets.db")
 
-# `connect_args` is only needed for SQLite: by default SQLite only
-# allows one thread to talk to a connection, but FastAPI can use
-# multiple threads to serve requests, so we relax that restriction.
-engine = create_engine(
-    SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False}
-)
+# Convert postgres:// to postgresql:// if needed for SQLAlchemy 2.0 compatibility
+if SQLALCHEMY_DATABASE_URL.startswith("postgres://"):
+    SQLALCHEMY_DATABASE_URL = SQLALCHEMY_DATABASE_URL.replace("postgres://", "postgresql://", 1)
+
+# Configure engine parameters depending on DB dialect
+if SQLALCHEMY_DATABASE_URL.startswith("sqlite"):
+    engine = create_engine(
+        SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False}
+    )
+else:
+    engine = create_engine(SQLALCHEMY_DATABASE_URL, pool_pre_ping=True)
+
 
 # SessionLocal is a *factory* for database sessions. Every time we call
 # SessionLocal() we get a brand new session/transaction to work with.

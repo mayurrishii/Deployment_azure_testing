@@ -37,6 +37,13 @@
       <button id="refresh-button">Refresh</button>
     </header>
 
+    <div style="background: white; border-radius: 10px; padding: 12px 20px; margin-top: 15px; display: flex; align-items: center; gap: 10px;">
+      <label for="api-url-input" style="font-weight: bold; font-size: 0.9rem;">API Endpoint:</label>
+      <input id="api-url-input" style="flex: 1; padding: 6px 10px;" placeholder="http://127.0.0.1:8000 or https://your-app.azurewebsites.net" />
+      <button id="save-api-url-button" style="padding: 6px 12px; background: #172033;">Connect</button>
+    </div>
+
+
     <section class="summary" aria-label="Ticket summary">
       <div>Total tickets<strong id="total-count">-</strong></div>
       <div>Valid tickets<strong id="valid-count">-</strong></div>
@@ -80,11 +87,26 @@
   </main>
 
   <script>
-    const apiBaseUrl = "http://127.0.0.1:8000";
+    let apiBaseUrl = (localStorage.getItem("API_BASE_URL") || "http://127.0.0.1:8000").replace(/\/$/, "");
     const statuses = ["open", "in_progress", "resolved", "closed"];
     let showingBreached = false;
 
+    const apiUrlInput = document.getElementById("api-url-input");
+    const saveApiUrlButton = document.getElementById("save-api-url-button");
+    apiUrlInput.value = apiBaseUrl;
+
+    saveApiUrlButton.addEventListener("click", () => {
+      const val = apiUrlInput.value.trim().replace(/\/$/, "");
+      if (val) {
+        apiBaseUrl = val;
+        localStorage.setItem("API_BASE_URL", val);
+        showMessage(`Connected to ${val}`);
+        loadDashboard();
+      }
+    });
+
     function showMessage(message, isError = false) {
+
       const messageElement = document.getElementById("message");
       messageElement.textContent = message;
       messageElement.className = isError ? "error" : "success";
