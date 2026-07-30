@@ -64,3 +64,4 @@ jobs:
           app-name: 'nimbustechmayur'
           slot-name: 'Production'
           publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_C959849DCC114952B38362B6125F62AD }}
+          package: '.'
