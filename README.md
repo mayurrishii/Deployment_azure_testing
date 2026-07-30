@@ -25,3 +25,10 @@ kept in memory while the server runs; they do not overwrite the JSON report.
 
 For a simple browser dashboard, keep the API running and open
 `frontend/index.html` in a browser.
+
+## Deployment to Azure Web App
+
+To deploy to Azure Web App Service:
+1. Push to `main` branch (GitHub Actions automatically builds and deploys).
+2. Configure Environment Variable: `DATABASE_URL` for Azure SQL / PostgreSQL.
+3. Set Startup Command: `gunicorn -w 4 -k uvicorn.workers.UvicornWorker ticket_api.main:app`
